@@ -1,16 +1,64 @@
-# rafiq
+# Rafiq
 
-A new Flutter project.
+A Flutter companion app for daily Islamic practice, with an optional Node.js and
+MongoDB backend for accounts.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- **Quran:** surah list and reader, with translation, audio and text-to-speech
+- **Prayer times:** calculated on the device from your location (adhan)
+- **Qibla:** compass direction to the Kaaba
+- **Hadith:** collections loaded from a public hadith API
+- **Duas, azkar and tasbih counter**
+- **Hijri calendar and fasting tracker**
+- **Zakat calculator**
+- **Bookmarks:** saved offline with SQLite
+- **Account:** sign up and log in through the backend. The rest of the app works
+  without an account.
 
-A few resources to get you started if this is your first Flutter project:
+Password reset, achievements and study groups are shown as "coming soon".
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Run the app
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter run
+```
+
+## Run the backend
+
+It needs Node 18+ and MongoDB.
+
+```bash
+cd server
+cp .env.example .env   # set JWT_SECRET to a long random string
+npm install
+npm start              # http://localhost:3000
+```
+
+The app reaches the backend at `10.0.2.2:3000` on the Android emulator and at
+`localhost:3000` on the web. For a physical phone:
+
+```bash
+flutter run --dart-define=API_URL=http://192.168.1.20:3000/api
+```
+
+Debug builds allow plain HTTP for this. A release build needs an HTTPS backend.
+
+### Endpoints
+
+| Method | Path | Auth |
+|---|---|---|
+| `POST` | `/api/auth/signup` | |
+| `POST` | `/api/auth/login` | |
+| `GET` | `/api/auth/me` | Bearer token |
+| `GET` | `/api/auth/verify` | Bearer token |
+| `PUT` | `/api/auth/preferences` | Bearer token |
+| `GET` | `/api/health` | |
+
+## Checks
+
+```bash
+flutter analyze && flutter test
+cd server && npm test   # runs against a temporary in-memory MongoDB
+```
