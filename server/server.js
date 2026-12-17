@@ -22,10 +22,6 @@ if (!JWT_SECRET) {
 app.use(cors());
 app.use(express.json());
 
-// MongoDB Connection
-mongoose.connect(MONGODB_URI)
-    .then(() => console.log('✅ Connected to MongoDB'))
-    .catch(err => console.error('❌ MongoDB connection error:', err));
 
 // User Schema
 const userSchema = new mongoose.Schema({
@@ -106,7 +102,7 @@ app.post('/api/auth/signup', async (req, res) => {
         const { name, email, password } = req.body;
 
         // Validation
-        if (!name || !email || !password) {
+        if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !name || !email || !password) {
             return res.status(400).json({ error: 'Name, email and password are required' });
         }
 
@@ -149,7 +145,7 @@ app.post('/api/auth/login', async (req, res) => {
         const { email, password } = req.body;
 
         // Validation
-        if (!email || !password) {
+        if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
             return res.status(400).json({ error: 'Email and password are required' });
         }
 
@@ -241,12 +237,20 @@ app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Start Server
-app.listen(PORT, () => {
-    console.log(`🚀 Rafiq Backend Server running on http://localhost:${PORT}`);
-    console.log(`📚 API Endpoints:`);
-    console.log(`   POST /api/auth/signup - Create account`);
-    console.log(`   POST /api/auth/login  - Login`);
-    console.log(`   GET  /api/auth/me     - Get current user`);
-    console.log(`   GET  /api/auth/verify - Verify token`);
-});
+// Start Server (tests import the app and bring their own database)
+if (require.main === module) {
+    mongoose.connect(MONGODB_URI)
+        .then(() => console.log('✅ Connected to MongoDB'))
+        .catch(err => console.error('❌ MongoDB connection error:', err));
+
+    app.listen(PORT, () => {
+        console.log(`🚀 Rafiq Backend Server running on http://localhost:${PORT}`);
+        console.log(`📚 API Endpoints:`);
+        console.log(`   POST /api/auth/signup - Create account`);
+        console.log(`   POST /api/auth/login  - Login`);
+        console.log(`   GET  /api/auth/me     - Get current user`);
+        console.log(`   GET  /api/auth/verify - Verify token`);
+    });
+}
+
+module.exports = app;

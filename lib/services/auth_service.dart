@@ -4,10 +4,10 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
-  // Change this to your server URL (localhost for dev, actual URL for production)
-  static const String baseUrl = kIsWeb
-      ? 'http://localhost:3000/api'
-      : 'http://10.0.2.2:3000/api'; // Android emulator uses this for localhost
+  // Real devices: flutter run --dart-define=API_URL=http://<your-server>:3000/api
+  // Defaults: localhost on web, 10.0.2.2 (the host machine) on the Android emulator.
+  static const String baseUrl = String.fromEnvironment('API_URL',
+      defaultValue: kIsWeb ? 'http://localhost:3000/api' : 'http://10.0.2.2:3000/api');
 
   static String? _token;
   static Map<String, dynamic>? _currentUser;
